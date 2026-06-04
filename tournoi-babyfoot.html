@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏓 Tournoi Babyfoot CSE 2026</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            border-bottom: 3px solid #e74c3c;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #bdc3c7;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            background: #2c3e50;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1em;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover {
+            background: #34495e;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: #e74c3c;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .poule-section {
+            background: #2c3e50;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .poule-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #3498db;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .poule-badge {
+            background: #e74c3c;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .matches-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .match-card {
+            background: #34495e;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            border: 1px solid #445566;
+        }
+
+        .match-card:hover {
+            background: #3d4f63;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .match-info {
+            flex: 1;
+        }
+
+        .match-date {
+            font-size: 0.85em;
+            color: #95a5a6;
+            margin-bottom: 5px;
+        }
+
+        .match-teams {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .match-score {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .score-input {
+            width: 50px;
+            padding: 8px;
+            background: #2c3e50;
+            border: 1px solid #3498db;
+            color: #fff;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .score-divider {
+            color: #95a5a6;
+            font-weight: bold;
+        }
+
+        .save-btn {
+            padding: 8px 15px;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .classification-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .classification-table thead {
+            background: #3498db;
+        }
+
+        .classification-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .classification-table td {
+            padding: 12px;
+            border-bottom: 1px solid #445566;
+        }
+
+        .classification-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .classification-table tbody tr:hover {
+            background: #3d4f63;
+        }
+
+        .rank-1 {
+            background: #f39c12;
+            color: #fff;
+        }
+
+        .rank-2 {
+            background: #c0392b;
+            color: #fff;
+        }
+
+        .rank-3 {
+            background: #8e44ad;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #3498db;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: #34495e;
+            border: 1px solid #3498db;
+            color: #fff;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #e74c3c;
+            box-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 12px;
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            flex: 1;
+            padding: 12px;
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .message.success {
+            background: #27ae60;
+            color: #fff;
+        }
+
+        .message.error {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #34495e;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            color: #3498db;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #95a5a6;
+        }
+
+        .medal {
+            font-size: 1.5em;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const TournamentApp = () => {
+            const [activeTab, setActiveTab] = React.useState('planning');
+            const [results, setResults] = React.useState({});
+            const [message, setMessage] = React.useState('');
+
+            const teams = {
+                pouleA: [
+                    { id: 'a1', name: 'Florian + Edgar' },
+                    { id: 'a2', name: 'Oriane + Alexis' },
+                    { id: 'a3', name: 'Alexia + Eva' },
+                    { id: 'a4', name: 'Keirane + Léa' }
+                ],
+                pouleB: [
+                    { id: 'b1', name: 'Céline N. + Naomi' },
+                    { id: 'b2', name: 'Audrey + Céline L.' },
+                    { id: 'b3', name: 'Claire + Emma' },
+                    { id: 'b4', name: 'Justine + Steven' }
+                ],
+                pouleC: [
+                    { id: 'c1', name: 'Jocelyne + Manon' },
+                    { id: 'c2', name: 'Emilie + Anne-Marie' },
+                    { id: 'c3', name: 'Vincent + Robin' }
+                ],
+                pouleNice: [
+                    { id: 'n1', name: 'Kelly + Thomas' },
+                    { id: 'n2', name: 'Romane + Davy' },
+                    { id: 'n3', name: 'Kévin + Pauline' },
+                    { id: 'n4', name: 'Olivia + Coralie' }
+                ]
+            };
+
+            const matches = {
+                pouleA: [
+                    { id: 'a1v', date: '16/06', t1: 'a1', t2: 'a2' },
+                    { id: 'a2v', date: '16/06', t1: 'a3', t2: 'a4' },
+                    { id: 'a3v', date: '18/06', t1: 'a1', t2: 'a3' },
+                    { id: 'a4v', date: '18/06', t1: 'a2', t2: 'a4' },
+                    { id: 'a5v', date: '23/06', t1: 'a1', t2: 'a4' },
+                    { id: 'a6v', date: '23/06', t1: 'a2', t2: 'a3' }
+                ],
+                pouleB: [
+                    { id: 'b1v', date: '16/06', t1: 'b1', t2: 'b2' },
+                    { id: 'b2v', date: '16/06', t1: 'b3', t2: 'b4' },
+                    { id: 'b3v', date: '18/06', t1: 'b1', t2: 'b3' },
+                    { id: 'b4v', date: '18/06', t1: 'b2', t2: 'b4' },
+                    { id: 'b5v', date: '23/06', t1: 'b1', t2: 'b4' },
+                    { id: 'b6v', date: '23/06', t1: 'b2', t2: 'b3' }
+                ],
+                pouleC: [
+                    { id: 'c1v', date: '25/06', t1: 'c1', t2: 'c2' },
+                    { id: 'c2v', date: '25/06', t1: 'c2', t2: 'c3' },
+                    { id: 'c3v', date: '30/06', t1: 'c1', t2: 'c3' }
+                ],
+                pouleNice: [
+                    { id: 'n1v', date: '18/06', t1: 'n1', t2: 'n2' },
+                    { id: 'n2v', date: '18/06', t1: 'n3', t2: 'n4' },
+                    { id: 'n3v', date: '23/06', t1: 'n1', t2: 'n3' },
+                    { id: 'n4v', date: '23/06', t1: 'n2', t2: 'n4' },
+                    { id: 'n5v', date: '25/06', t1: 'n1', t2: 'n4' },
+                    { id: 'n6v', date: '25/06', t1: 'n2', t2: 'n3' }
+                ]
+            };
+
+            const getTeamName = (teamId) => {
+                for (let poule in teams) {
+                    const found = teams[poule].find(t => t.id === teamId);
+                    if (found) return found.name;
+                }
+                return teamId;
+            };
+
+            const saveResult = (matchId, score1, score2) => {
+                const newResults = { ...results, [matchId]: { score1: parseInt(score1), score2: parseInt(score2) } };
+                setResults(newResults);
+                setMessage('✓ Résultat enregistré!');
+                setTimeout(() => setMessage(''), 2000);
+                localStorage.setItem('tournamentResults', JSON.stringify(newResults));
+            };
+
+            const calculateClassification = (pouleTeams, pouleMatches) => {
+                const classification = pouleTeams.map(team => ({
+                    ...team,
+                    played: 0,
+                    wins: 0,
+                    draws: 0,
+                    losses: 0,
+                    goalsFor: 0,
+                    goalsAgainst: 0,
+                    points: 0
+                }));
+
+                pouleMatches.forEach(match => {
+                    const result = results[match.id];
+                    if (!result) return;
+
+                    const team1 = classification.find(t => t.id === match.t1);
+                    const team2 = classification.find(t => t.id === match.t2);
+
+                    if (team1 && team2) {
+                        team1.played++;
+                        team2.played++;
+                        team1.goalsFor += result.score1;
+                        team1.goalsAgainst += result.score2;
+                        team2.goalsFor += result.score2;
+                        team2.goalsAgainst += result.score1;
+
+                        if (result.score1 > result.score2) {
+                            team1.wins++;
+                            team1.points += 3;
+                            team2.losses++;
+                        } else if (result.score1 < result.score2) {
+                            team2.wins++;
+                            team2.points += 3;
+                            team1.losses++;
+                        } else {
+                            team1.draws++;
+                            team1.points += 1;
+                            team2.draws++;
+                            team2.points += 1;
+                        }
+                    }
+                });
+
+                return classification.sort((a, b) => {
+                    if (b.points !== a.points) return b.points - a.points;
+                    return (b.goalsFor - b.goalsAgainst) - (a.goalsFor - a.goalsAgainst);
+                });
+            };
+
+            React.useEffect(() => {
+                const saved = localStorage.getItem('tournamentResults');
+                if (saved) setResults(JSON.parse(saved));
+            }, []);
+
+            const MatchCard = ({ match, pouleTeams }) => {
+                const result = results[match.id];
+                const [score1, setScore1] = React.useState(result?.score1 || '');
+                const [score2, setScore2] = React.useState(result?.score2 || '');
+
+                return (
+                    <div className="match-card">
+                        <div className="match-info">
+                            <div className="match-date">📅 {match.date}</div>
+                            <div className="match-teams">
+                                {getTeamName(match.t1)} vs {getTeamName(match.t2)}
+                            </div>
+                        </div>
+                        <div className="match-score">
+                            <input
+                                type="number"
+                                className="score-input"
+                                value={score1}
+                                onChange={(e) => setScore1(e.target.value)}
+                                placeholder="-"
+                                min="0"
+                            />
+                            <span className="score-divider">-</span>
+                            <input
+                                type="number"
+                                className="score-input"
+                                value={score2}
+                                onChange={(e) => setScore2(e.target.value)}
+                                placeholder="-"
+                                min="0"
+                            />
+                            <button className="save-btn" onClick={() => saveResult(match.id, score1, score2)}>
+                                Valider
+                            </button>
+                        </div>
+                    </div>
+                );
+            };
+
+            const ClassificationTable = ({ pouleTeams, pouleMatches }) => {
+                const classification = calculateClassification(pouleTeams, pouleMatches);
+
+                return (
+                    <table className="classification-table">
+                        <thead>
+                            <tr>
+                                <th style={{width: '5%'}}>Rang</th>
+                                <th>Équipe</th>
+                                <th style={{width: '6%'}}>J</th>
+                                <th style={{width: '6%'}}>G</th>
+                                <th style={{width: '6%'}}>N</th>
+                                <th style={{width: '6%'}}>P</th>
+                                <th style={{width: '8%'}}>Buts</th>
+                                <th style={{width: '8%'}}>Diff</th>
+                                <th style={{width: '8%'}}>Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {classification.map((team, idx) => (
+                                <tr key={team.id}>
+                                    <td className={`rank-${idx + 1}`} style={{textAlign: 'center', fontWeight: 'bold'}}>
+                                        {idx === 0 && '🥇'}
+                                        {idx === 1 && '🥈'}
+                                        {idx === 2 && '🥉'}
+                                        {idx > 2 && (idx + 1)}
+                                    </td>
+                                    <td>{team.name}</td>
+                                    <td style={{textAlign: 'center'}}>{team.played}</td>
+                                    <td style={{textAlign: 'center'}}>{team.wins}</td>
+                                    <td style={{textAlign: 'center'}}>{team.draws}</td>
+                                    <td style={{textAlign: 'center'}}>{team.losses}</td>
+                                    <td style={{textAlign: 'center'}}>{team.goalsFor}-{team.goalsAgainst}</td>
+                                    <td style={{textAlign: 'center'}}>{team.goalsFor - team.goalsAgainst > 0 ? '+' : ''}{team.goalsFor - team.goalsAgainst}</td>
+                                    <td style={{textAlign: 'center', fontWeight: 'bold'}}>{team.points}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                );
+            };
+
+            return (
+                <div className="container">
+                    <header>
+                        <h1>🏓 TOURNOI BABYFOOT CSE</h1>
+                        <p className="subtitle">Juin - Juillet 2026</p>
+                    </header>
+
+                    <div className="tabs">
+                        <button className={`tab-btn ${activeTab === 'planning' ? 'active' : ''}`} onClick={() => setActiveTab('planning')}>
+                            📋 Planning
+                        </button>
+                        <button className={`tab-btn ${activeTab === 'classement' ? 'active' : ''}`} onClick={() => setActiveTab('classement')}>
+                            📊 Classements
+                        </button>
+                        <button className={`tab-btn ${activeTab === 'saisie' ? 'active' : ''}`} onClick={() => setActiveTab('saisie')}>
+                            ✏️ Saisie Résultats
+                        </button>
+                    </div>
+
+                    {message && <div className={`message ${message.startsWith('✓') ? 'success' : 'error'}`}>{message}</div>}
+
+                    {/* PLANNING */}
+                    <div className={`tab-content ${activeTab === 'planning' ? 'active' : ''}`}>
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🏛️ PARIS - POULE A <span className="poule-badge">4 équipes</span>
+                            </div>
+                            <div className="matches-grid">
+                                {matches.pouleA.map(match => <MatchCard key={match.id} match={match} pouleTeams={teams.pouleA} />)}
+                            </div>
+                        </div>
+
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🏛️ PARIS - POULE B <span className="poule-badge">4 équipes</span>
+                            </div>
+                            <div className="matches-grid">
+                                {matches.pouleB.map(match => <MatchCard key={match.id} match={match} pouleTeams={teams.pouleB} />)}
+                            </div>
+                        </div>
+
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🏛️ PARIS - POULE C <span className="poule-badge">3 équipes</span>
+                            </div>
+                            <div className="matches-grid">
+                                {matches.pouleC.map(match => <MatchCard key={match.id} match={match} pouleTeams={teams.pouleC} />)}
+                            </div>
+                        </div>
+
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🌊 NICE - POULE UNIQUE <span className="poule-badge">4 équipes</span>
+                            </div>
+                            <div className="matches-grid">
+                                {matches.pouleNice.map(match => <MatchCard key={match.id} match={match} pouleTeams={teams.pouleNice} />)}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* CLASSEMENTS */}
+                    <div className={`tab-content ${activeTab === 'classement' ? 'active' : ''}`}>
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🏛️ PARIS - POULE A
+                            </div>
+                            <ClassificationTable pouleTeams={teams.pouleA} pouleMatches={matches.pouleA} />
+                        </div>
+
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🏛️ PARIS - POULE B
+                            </div>
+                            <ClassificationTable pouleTeams={teams.pouleB} pouleMatches={matches.pouleB} />
+                        </div>
+
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🏛️ PARIS - POULE C
+                            </div>
+                            <ClassificationTable pouleTeams={teams.pouleC} pouleMatches={matches.pouleC} />
+                        </div>
+
+                        <div className="poule-section">
+                            <div className="poule-title">
+                                🌊 NICE - POULE UNIQUE
+                            </div>
+                            <ClassificationTable pouleTeams={teams.pouleNice} pouleMatches={matches.pouleNice} />
+                        </div>
+                    </div>
+
+                    {/* SAISIE RÉSULTATS */}
+                    <div className={`tab-content ${activeTab === 'saisie' ? 'active' : ''}`}>
+                        <div className="poule-section">
+                            <div className="poule-title">Saisie des Résultats</div>
+                            <div className="form-group">
+                                <label>Sélectionner un match:</label>
+                                <select onChange={(e) => {
+                                    if (e.target.value) {
+                                        document.querySelector(`#match-${e.target.value}`)?.scrollIntoView({ behavior: 'smooth' });
+                                    }
+                                }}>
+                                    <option value="">-- Choisir un match --</option>
+                                    {[...matches.pouleA, ...matches.pouleB, ...matches.pouleC, ...matches.pouleNice].map(m => (
+                                        <option key={m.id} value={m.id}>
+                                            {m.date} - {getTeamName(m.t1)} vs {getTeamName(m.t2)}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <p style={{color: '#95a5a6', marginTop: '20px'}}>💡 Vous pouvez aussi remplir les scores directement dans l'onglet Planning et cliquer sur "Valider".</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<TournamentApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
